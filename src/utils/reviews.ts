@@ -48,7 +48,7 @@ export const PRODUCT_RIVALS: Record<string, string> = {
   "Apple Watch Series 11": "Samsung Galaxy Watch 8",
 };
 
-/** US starting prices what customers pay at Apple, before trade-in or promos. */
+/** US starting prices customers pay at Apple, before trade-in or promos. */
 export const PRODUCT_PRICES: Record<string, string> = {
   "iPhone 18 Pro Max": "$1,399",
   "iPhone Duo": "$1,999",
@@ -66,6 +66,39 @@ export const PRODUCT_PRICES: Record<string, string> = {
   "Apple Watch Ultra 3": "$799",
   "Apple Watch Series 11": "$399",
 };
+
+/**
+ * US starting/list prices for the rivals we currently show. Moderators update
+ * these periodically; community submissions only provide the rival name.
+ * List prices exclude trade-in credits and temporary promotions.
+ */
+export const RIVAL_PRICES: Record<string, string> = {
+  "Samsung Galaxy S26 Ultra": "$1,399.99",
+  "Samsung Galaxy Z Fold 8": "$1,899.99",
+  "Samsung Galaxy Z Fold8": "$1,899.99",
+  "Samsung Galaxy S26": "$999.99",
+  "Samsung Galaxy S25 Ultra": "$1,299.99",
+  "Samsung Galaxy S25": "$799.99",
+  "Microsoft Surface Laptop 7": "$1,099.99",
+  "Microsoft Surface Laptop Studio 2": "$1,999.99",
+  "Beelink SER9 Mini PC": "$799",
+  "Samsung Galaxy Buds3 Pro": "$249.99",
+  "Sony WH-1000XM6": "$459.99",
+  "Samsung Galaxy Watch 8": "$299.99",
+  "Garmin fēnix 8": "$999.99",
+  "Garmin Fenix 8": "$999.99",
+};
+
+/** Case-insensitive lookup so moderator-approved names still get a price. */
+export function rivalPrice(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const trimmed = name.trim();
+  if (RIVAL_PRICES[trimmed]) return RIVAL_PRICES[trimmed];
+  const match = Object.keys(RIVAL_PRICES).find(
+    (key) => key.toLowerCase() === trimmed.toLowerCase(),
+  );
+  return match ? RIVAL_PRICES[match] : null;
+}
 
 /** Sort known models first (Apple's order), then any user-added models alphabetically. */
 export function sortProducts(category: ProductType, names: string[]): string[] {

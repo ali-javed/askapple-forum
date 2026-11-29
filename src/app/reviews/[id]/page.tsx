@@ -11,8 +11,9 @@ import {
   PRODUCT_RIVALS,
   formatRating,
   reviewVideoUrl,
+  rivalPrice,
 } from "@/utils/reviews";
-import type { ReviewWithAuthor } from "@/types/database";
+import type { ReviewWithAuthor, RivalSubmission } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,17 @@ export default async function ReviewDetailPage({
   const { id } = await params;
   const review = await loadReview(id);
   if (!review) notFound();
+
+  const supabase = await createClient();
+  const { data: rivalData } = await supabase
+    .from("askapple_rival_submissions")
+    .select("id, product_name, rival_name, status")
+    .eq("status", "approved")
+    .eq("product_name", review.product_name)
+    .maybeSingle();
+  const approvedRival = rivalData as unknown as RivalSubmission | null;
+  const rival = approvedRival?.rival_name ?? PRODUCT_RIVALS[review.product_name];
+  const rivalPriceLabel = rivalPrice(rival);
 
   const authorName = review.profiles?.full_name || "Guest";
   const videoUrl = reviewVideoUrl(review.video_path);
@@ -129,10 +141,18 @@ export default async function ReviewDetailPage({
               {PRODUCT_PRICES[review.product_name]} US
             </span>
           )}
-          {PRODUCT_RIVALS[review.product_name] && (
-            <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
-              Top rival: {PRODUCT_RIVALS[review.product_name]}
-            </span>
+          {rival && (
+            <>
+              <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
+                {approvedRival ? "Community pick: " : "Top rival: "}
+                {rival}
+              </span>
+              {rivalPriceLabel && (
+                <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
+                  {rivalPriceLabel} US
+                </span>
+              )}
+            </>
           )}
         </div>
 

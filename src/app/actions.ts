@@ -428,6 +428,124 @@ export async function createReview(input: {
   }
 }
 
+/** Suggest a top rival for a product. Moderators decide what gets displayed. */
+export async function submitRival(input: {
+  productName: string;
+  productType: string;
+  rivalName: string;
+}): Promise<ActionResult> {
+  try {
+    const productName = input.productName.trim();
+    const productType = input.productType.trim() || "Other";
+    const rivalName = input.rivalName.trim();
+
+    if (productName.length < 1 || productName.length > 120) {
+      return { ok: false, error: "Choose a product first." };
+    }
+    if (rivalName.length < 2 || rivalName.length > 120) {
+      return { ok: false, error: "Rival name must be between 2 and 120 characters." };
+    }
+
+    const user = await getServerUser();
+    if (!user) return { ok: false, error: "Sign in or use a guest session to suggest a rival." };
+    if (user.is_banned) return { ok: false, error: "Your account is suspended." };
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("askapple_rival_submissions")
+      .insert({
+        author_id: user.id,
+        product_name: productName,
+        product_type: productType,
+        rival_name: rivalName,
+      } as any)
+      .select("id")
+      .single();
+
+    if (error) {
+      return {
+        ok: false,
+        error: error.message.toLowerCase().includes("schema cache")
+          ? "Rival submissions are not set up yet. Ask the moderator to run migration 0008."
+          : error.message,
+      };
+    }
+
+    revalidatePath("/");
+    revalidatePath("/reviews");
+    revalidatePath("/rivals/moderation");
+    return { ok: true, id: (data as any).id };
+  } catch (error) {
+    return { ok: false, error: message(error) };
+  }
+}
+
+/** Moderator: choose or reject a submitted rival. Only one approved rival shows per product. */
+export async function decideRivalSubmission(
+  id: string,
+  decision: "approved" | "rejected" | "pending",
+): Promise<ActionResult> {
+  try {
+    const user = await getServerUser();
+    if (!user || !["moderator", "admin"].includes(user.role)) {
+      return { ok: false, error: "Moderators only." };
+    }
+
+    const supabase = await createClient();
+    const { data: row } = await supabase
+      .from("askapple_rival_submissions")
+      .select("product_name")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!row) return { ok: false, error: "Submission not found." };
+
+    if (decision === "approved") {
+      await (supabase.from("askapple_rival_submissions") as any)
+        .update({ status: "rejected" })
+        .ilike("product_name", (row as any).product_name)
+        .neq("id", id);
+    }
+
+    const { error } = await (supabase.from("askapple_rival_submissions") as any)
+      .update({ status: decision })
+      .eq("id", id);
+
+    if (error) return { ok: false, error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/reviews");
+    revalidatePath("/rivals/moderation");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: message(error) };
+  }
+}
+
+/** Moderator: remove a rival submission entirely. */
+export async function deleteRivalSubmission(id: string): Promise<ActionResult> {
+  try {
+    const user = await getServerUser();
+    if (!user || !["moderator", "admin"].includes(user.role)) {
+      return { ok: false, error: "Moderators only." };
+    }
+
+    const supabase = await createClient();
+    const { error } = await (supabase.from("askapple_rival_submissions") as any)
+      .delete()
+      .eq("id", id);
+
+    if (error) return { ok: false, error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/reviews");
+    revalidatePath("/rivals/moderation");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: message(error) };
+  }
+}
+
 /** Update the signed-in user's display name and bio. */
 export async function updateProfile(input: {
   fullName: string;

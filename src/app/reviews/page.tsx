@@ -11,12 +11,13 @@ import {
   PRODUCT_RIVALS,
   PRODUCT_TYPES,
   averageRating,
+  rivalPrice,
   formatRating,
   reviewVideoUrl,
   sortProducts,
 } from "@/utils/reviews";
 import type { ProductType } from "@/utils/reviews";
-import type { ReviewWithAuthor } from "@/types/database";
+import type { ReviewWithAuthor, RivalSubmission } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +81,18 @@ export default async function ReviewsPage({
     .order("created_at", { ascending: false })
     .limit(5000);
 
+  // Approved rival suggestions (chosen by a moderator) override the seeded rivals.
+  const { data: rivalData } = await supabase
+    .from("askapple_rival_submissions")
+    .select("id, product_name, rival_name, status")
+    .eq("status", "approved")
+    .limit(1000);
+
+  const approvedRivals = new Map<string, RivalSubmission>();
+  for (const row of (rivalData ?? []) as unknown as RivalSubmission[]) {
+    approvedRivals.set(row.product_name.trim().toLowerCase(), row);
+  }
+
   const allReviews = (data ?? []) as unknown as ReviewWithAuthor[];
   const reviews = activeType
     ? allReviews.filter((review) => review.product_type === activeType)
@@ -115,7 +128,13 @@ export default async function ReviewsPage({
             browse every product and its reviews.
           </p>
         </div>
-        <div className="flex shrink-0 gap-3">
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <Link
+            href="/rivals/new"
+            className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-medium hover:bg-white dark:border-neutral-700 dark:hover:bg-neutral-900"
+          >
+            Suggest a rival
+          </Link>
           <Link
             href="/reviews/new"
             className="rounded-full bg-[#0071e3] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0077ed]"
@@ -173,7 +192,9 @@ export default async function ReviewsPage({
           <div className="space-y-9">
             {catalog.map((productName) => {
               const productReviews = grouped.get(productName) ?? [];
-              const rival = PRODUCT_RIVALS[productName];
+              const approvedRival = approvedRivals.get(productName.trim().toLowerCase());
+              const rival = approvedRival?.rival_name ?? PRODUCT_RIVALS[productName];
+              const rivalPriceLabel = rivalPrice(rival);
               const price = PRODUCT_PRICES[productName];
               const avg = averageRating(productReviews.map((review) => review.rating));
               return (
@@ -211,16 +232,30 @@ export default async function ReviewsPage({
                       </div>
                     </div>
                     {rival && (
-                      <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-right dark:border-neutral-700 dark:bg-neutral-950">
+                      <div className="max-w-xs rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 dark:border-neutral-700 dark:bg-neutral-950">
                         <p className="text-[10px] font-medium uppercase tracking-wide text-gray-400">
-                          Top rival
+                          {approvedRival ? "Top rival · community pick" : "Top rival"}
                         </p>
                         <p className="mt-0.5 text-sm font-medium text-gray-700 dark:text-neutral-200">
                           {rival}
                         </p>
+                        {rivalPriceLabel ? (
+                          <p className="mt-1 text-[11px] font-medium text-gray-600 dark:text-neutral-300">
+                            {rivalPriceLabel} US
+                          </p>
+                        ) : (
+                          <p className="mt-1 text-[11px] text-gray-400">Price being added</p>
+                        )}
                       </div>
                     )}
                   </div>
+
+                  <Link
+                    href="/rivals/new"
+                    className="mt-3 inline-block text-xs text-[#0071e3] hover:underline"
+                  >
+                    Suggest a different rival
+                  </Link>
 
                   {productReviews.length > 0 ? (
                     <div className="mt-5 grid gap-3 md:grid-cols-2">

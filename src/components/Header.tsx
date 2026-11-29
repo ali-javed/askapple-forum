@@ -64,7 +64,14 @@ export default function Header() {
     { href: "/", label: "Home" },
     { href: "/new", label: "Ask a question" },
     { href: "/reviews", label: "Reviews" },
+    { href: "/rivals/new", label: "Suggest a rival" },
     { href: "/search", label: "Search" },
+    ...(user && (user.role === "moderator" || user.role === "admin")
+      ? [
+          { href: "/stats", label: "Stats" },
+          { href: "/rivals/moderation", label: "Rival suggestions" },
+        ]
+      : []),
     ...(!user ? [{ href: "/signin", label: "Sign in" }] : []),
   ];
 
@@ -90,6 +97,9 @@ export default function Header() {
           </Link>
           <Link href="/reviews" className="hover:text-[#0071e3]">
             Reviews
+          </Link>
+          <Link href="/rivals/new" className="hover:text-[#0071e3]">
+            Suggest a rival
           </Link>
           <Link href="/search" className="hover:text-[#0071e3]">
             Search
@@ -119,13 +129,22 @@ export default function Header() {
                     {isRealUser ? "My profile" : "Guest profile"}
                   </Link>
                   {(user.role === "moderator" || user.role === "admin") && (
-                    <Link
-                      href="/stats"
-                      onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-neutral-800"
-                    >
-                      Stats
-                    </Link>
+                    <>
+                      <Link
+                        href="/stats"
+                        onClick={() => setMenuOpen(false)}
+                        className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-neutral-800"
+                      >
+                        Stats
+                      </Link>
+                      <Link
+                        href="/rivals/moderation"
+                        onClick={() => setMenuOpen(false)}
+                        className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-neutral-800"
+                      >
+                        Rival suggestions
+                      </Link>
+                    </>
                   )}
                   {!isRealUser && (
                     <>
