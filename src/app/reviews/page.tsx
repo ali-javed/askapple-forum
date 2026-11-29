@@ -7,6 +7,7 @@ import { timeAgo } from "@/utils/format";
 import {
   CATEGORY_BLURBS,
   PRODUCT_ORDER,
+  PRODUCT_PRICES,
   PRODUCT_RIVALS,
   PRODUCT_TYPES,
   averageRating,
@@ -173,6 +174,7 @@ export default async function ReviewsPage({
             {catalog.map((productName) => {
               const productReviews = grouped.get(productName) ?? [];
               const rival = PRODUCT_RIVALS[productName];
+              const price = PRODUCT_PRICES[productName];
               const avg = averageRating(productReviews.map((review) => review.rating));
               return (
                 <div
@@ -181,9 +183,19 @@ export default async function ReviewsPage({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                        {productName}
-                      </h3>
+                      <div className="flex flex-wrap items-baseline gap-3">
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                          {productName}
+                        </h3>
+                        {price && (
+                          <span className="text-sm font-medium text-gray-700 dark:text-neutral-200">
+                            {price}
+                            <span className="ml-1 text-[11px] font-normal text-gray-400">
+                              US
+                            </span>
+                          </span>
+                        )}
+                      </div>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         {productReviews.length > 0 ? (
                           <>

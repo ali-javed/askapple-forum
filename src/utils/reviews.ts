@@ -48,6 +48,25 @@ export const PRODUCT_RIVALS: Record<string, string> = {
   "Apple Watch Series 11": "Samsung Galaxy Watch 8",
 };
 
+/** US starting prices what customers pay at Apple, before trade-in or promos. */
+export const PRODUCT_PRICES: Record<string, string> = {
+  "iPhone 18 Pro Max": "$1,399",
+  "iPhone Duo": "$1,999",
+  "iPhone 18 Pro": "$1,199",
+  "iPhone 18": "$999",
+  "iPhone 17 Pro": "$1,099",
+  "iPhone 17": "$899",
+  "MacBook Neo": "$699",
+  "MacBook Pro M4 Pro": "$1,999",
+  "MacBook Air M4": "$1,099",
+  "Mac mini M4": "$599",
+  "AirPods Pro 3": "$249",
+  "AirPods Max 2": "$549",
+  "Apple Watch Series 12": "$399",
+  "Apple Watch Ultra 3": "$799",
+  "Apple Watch Series 11": "$399",
+};
+
 /** Sort known models first (Apple's order), then any user-added models alphabetically. */
 export function sortProducts(category: ProductType, names: string[]): string[] {
   const order = PRODUCT_ORDER[category] ?? [];

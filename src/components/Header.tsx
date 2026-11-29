@@ -15,6 +15,7 @@ export default function Header() {
     role: string;
   } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
     const supabase = getBrowserSupabaseClient();
@@ -52,12 +53,20 @@ export default function Header() {
     await supabase.auth.signOut();
     setUser(null);
     setMenuOpen(false);
+    setNavOpen(false);
     router.push("/");
     router.refresh();
   };
 
   const displayName = user?.name || "Guest";
   const isRealUser = user && !user.isAnonymous;
+  const mobileLinks = [
+    { href: "/", label: "Home" },
+    { href: "/new", label: "Ask a question" },
+    { href: "/reviews", label: "Reviews" },
+    { href: "/search", label: "Search" },
+    ...(!user ? [{ href: "/signin", label: "Sign in" }] : []),
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/80 backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-950/80">
@@ -162,8 +171,36 @@ export default function Header() {
               </Link>
             </>
           )}
+          <button
+            type="button"
+            aria-label={navOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((open) => !open)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 md:hidden dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          >
+            <span aria-hidden="true" className="text-lg leading-none">
+              {navOpen ? "✕" : "☰"}
+            </span>
+          </button>
         </div>
       </div>
+
+      {navOpen && (
+        <nav className="border-t border-gray-200 bg-white md:hidden dark:border-neutral-800 dark:bg-neutral-950">
+          <div className="mx-auto flex max-w-6xl flex-col px-4 py-2 text-sm text-gray-700 dark:text-neutral-200">
+            {mobileLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setNavOpen(false)}
+                className="rounded-lg px-2 py-3 hover:bg-gray-50 hover:text-[#0071e3] dark:hover:bg-neutral-900"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

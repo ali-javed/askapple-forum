@@ -6,7 +6,12 @@ import Stars from "@/components/Stars";
 import { createClient } from "@/utils/supabase/server";
 import { SITE_URL } from "@/utils/site";
 import { timeAgo } from "@/utils/format";
-import { PRODUCT_RIVALS, formatRating, reviewVideoUrl } from "@/utils/reviews";
+import {
+  PRODUCT_PRICES,
+  PRODUCT_RIVALS,
+  formatRating,
+  reviewVideoUrl,
+} from "@/utils/reviews";
 import type { ReviewWithAuthor } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -119,6 +124,11 @@ export default async function ReviewDetailPage({
           <span className="font-medium text-gray-600 dark:text-neutral-300">
             {review.product_name}
           </span>
+          {PRODUCT_PRICES[review.product_name] && (
+            <span className="rounded-full bg-blue-50 px-2.5 py-1 font-medium text-[#0071e3] dark:bg-blue-950/40">
+              {PRODUCT_PRICES[review.product_name]} US
+            </span>
+          )}
           {PRODUCT_RIVALS[review.product_name] && (
             <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
               Top rival: {PRODUCT_RIVALS[review.product_name]}
