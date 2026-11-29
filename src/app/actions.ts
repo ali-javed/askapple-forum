@@ -422,7 +422,6 @@ export async function createReview(input: {
 
     revalidatePath("/");
     revalidatePath("/reviews");
-    revalidatePath("/compare");
     return { ok: true, id: (data as any).id };
   } catch (error) {
     return { ok: false, error: message(error) };

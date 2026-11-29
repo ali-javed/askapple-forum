@@ -82,9 +82,6 @@ export default function Header() {
           <Link href="/reviews" className="hover:text-[#0071e3]">
             Reviews
           </Link>
-          <Link href="/compare" className="hover:text-[#0071e3]">
-            Compare
-          </Link>
           <Link href="/search" className="hover:text-[#0071e3]">
             Search
           </Link>

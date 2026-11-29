@@ -6,7 +6,7 @@ import Stars from "@/components/Stars";
 import { createClient } from "@/utils/supabase/server";
 import { SITE_URL } from "@/utils/site";
 import { timeAgo } from "@/utils/format";
-import { formatRating, reviewVideoUrl } from "@/utils/reviews";
+import { PRODUCT_RIVALS, formatRating, reviewVideoUrl } from "@/utils/reviews";
 import type { ReviewWithAuthor } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -119,6 +119,11 @@ export default async function ReviewDetailPage({
           <span className="font-medium text-gray-600 dark:text-neutral-300">
             {review.product_name}
           </span>
+          {PRODUCT_RIVALS[review.product_name] && (
+            <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
+              Top rival: {PRODUCT_RIVALS[review.product_name]}
+            </span>
+          )}
         </div>
 
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">
@@ -195,10 +200,10 @@ export default async function ReviewDetailPage({
           All reviews
         </Link>
         <Link
-          href={`/compare?a=${encodeURIComponent(review.product_name)}`}
+          href={`/reviews?type=${encodeURIComponent(review.product_type)}`}
           className="rounded-full bg-[#0071e3] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0077ed]"
         >
-          Compare this product
+          All {review.product_type} reviews
         </Link>
       </div>
     </div>

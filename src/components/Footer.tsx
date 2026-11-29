@@ -1,5 +1,6 @@
 import Link from "next/link";
 import VisitCount from "@/components/VisitCount";
+import { PRODUCT_TYPES } from "@/utils/reviews";
 
 export default function Footer() {
   return (
@@ -19,13 +20,22 @@ export default function Footer() {
           <Link href="/reviews" className="hover:text-[#0071e3]">
             Reviews
           </Link>
-          <Link href="/compare" className="hover:text-[#0071e3]">
-            Compare
-          </Link>
           <Link href="/guidelines" className="hover:text-[#0071e3]">
             Guidelines
           </Link>
         </div>
+      </div>
+      <div className="mx-auto mt-5 flex max-w-6xl flex-wrap gap-x-5 gap-y-2 border-t border-gray-200 px-4 pt-5 text-xs dark:border-neutral-800">
+        <span className="font-medium text-gray-400">Review categories:</span>
+        {PRODUCT_TYPES.map((category) => (
+          <Link
+            key={category}
+            href={`/reviews?type=${encodeURIComponent(category)}`}
+            className="hover:text-[#0071e3]"
+          >
+            {category}
+          </Link>
+        ))}
       </div>
     </footer>
   );

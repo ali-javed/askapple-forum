@@ -1,16 +1,65 @@
 export const REVIEW_VIDEO_BUCKET = "askapple-review-videos";
 
-export const PRODUCT_TYPES = [
-  "iPhone",
-  "iPad",
-  "Mac",
-  "Apple Watch",
-  "AirPods",
-  "Apple TV",
-  "Software",
-  "Accessory",
-  "Other",
-] as const;
+/** The five review categories. Duo is intentionally left without reviews. */
+export const PRODUCT_TYPES = ["iPhone", "Mac", "AirPods", "Watch", "Duo"] as const;
+
+export type ProductType = (typeof PRODUCT_TYPES)[number];
+
+export const CATEGORY_BLURBS: Record<ProductType, string> = {
+  iPhone: "Every iPhone model, from the newest Pro to older favourites.",
+  Mac: "MacBooks, Mac mini, iMac and macOS.",
+  AirPods: "AirPods Pro, AirPods Max and wireless audio.",
+  Watch: "Every Apple Watch model, from Series to Ultra.",
+  Duo: "The Duo category is open — no reviews have been posted yet.",
+};
+
+/** Product models shown inside each category, ordered like Apple's own lineup. */
+export const PRODUCT_ORDER: Record<ProductType, string[]> = {
+  iPhone: [
+    "iPhone 18 Pro Max",
+    "iPhone Duo",
+    "iPhone 18 Pro",
+    "iPhone 18",
+    "iPhone 17 Pro",
+    "iPhone 17",
+  ],
+  Mac: ["MacBook Neo", "MacBook Pro M4 Pro", "MacBook Air M4", "Mac mini M4"],
+  AirPods: ["AirPods Pro 3", "AirPods Max 2"],
+  Watch: ["Apple Watch Series 12", "Apple Watch Ultra 3", "Apple Watch Series 11"],
+  Duo: ["iPhone Duo"],
+};
+
+/** Best-known non-Apple rival shown next to each product. */
+export const PRODUCT_RIVALS: Record<string, string> = {
+  "iPhone 18 Pro Max": "Samsung Galaxy S26 Ultra",
+  "iPhone Duo": "Samsung Galaxy Z Fold 8",
+  "iPhone 18 Pro": "Samsung Galaxy S26 Ultra",
+  "iPhone 18": "Samsung Galaxy S26",
+  "iPhone 17 Pro": "Samsung Galaxy S25 Ultra",
+  "iPhone 17": "Samsung Galaxy S25",
+  "MacBook Neo": "Microsoft Surface Laptop 7",
+  "MacBook Pro M4 Pro": "Microsoft Surface Laptop Studio 2",
+  "MacBook Air M4": "Microsoft Surface Laptop 7",
+  "Mac mini M4": "Beelink SER9 Mini PC",
+  "AirPods Pro 3": "Samsung Galaxy Buds3 Pro",
+  "AirPods Max 2": "Sony WH-1000XM6",
+  "Apple Watch Series 12": "Samsung Galaxy Watch 8",
+  "Apple Watch Ultra 3": "Garmin fēnix 8",
+  "Apple Watch Series 11": "Samsung Galaxy Watch 8",
+};
+
+/** Sort known models first (Apple's order), then any user-added models alphabetically. */
+export function sortProducts(category: ProductType, names: string[]): string[] {
+  const order = PRODUCT_ORDER[category] ?? [];
+  return [...names].sort((a, b) => {
+    const indexA = order.indexOf(a);
+    const indexB = order.indexOf(b);
+    if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+    if (indexA !== -1) return -1;
+    if (indexB !== -1) return 1;
+    return a.localeCompare(b);
+  });
+}
 
 export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 
