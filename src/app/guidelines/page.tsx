@@ -13,6 +13,7 @@ export default function GuidelinesPage() {
       <div className="mt-6 space-y-2 text-base text-gray-700 dark:text-neutral-300">
         <p>Be respectful.</p>
         <p>Be helpful.</p>
+        <p>Have fun.</p>
       </div>
     </div>
   );
