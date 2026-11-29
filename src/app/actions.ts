@@ -367,6 +367,68 @@ export async function reportContent(input: {
   }
 }
 
+/** Publish a product review. Video is uploaded separately by the client first. */
+export async function createReview(input: {
+  productName: string;
+  productType: string;
+  title: string;
+  body: string;
+  rating: number;
+  pros?: string;
+  cons?: string;
+  videoPath?: string | null;
+}): Promise<ActionResult> {
+  try {
+    const productName = input.productName.trim();
+    const productType = input.productType.trim() || "Other";
+    const title = input.title.trim();
+    const body = input.body.trim();
+
+    if (productName.length < 1 || productName.length > 120) {
+      return { ok: false, error: "Product name must be between 1 and 120 characters." };
+    }
+    if (title.length < 4 || title.length > 200) {
+      return { ok: false, error: "Review title must be between 4 and 200 characters." };
+    }
+    if (body.length < 5 || body.length > 20000) {
+      return { ok: false, error: "Review must be between 5 and 20000 characters." };
+    }
+    if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
+      return { ok: false, error: "Choose a rating between 1 and 5 stars." };
+    }
+
+    const user = await getServerUser();
+    if (!user) return { ok: false, error: "Sign in or use a guest session to post a review." };
+    if (user.is_banned) return { ok: false, error: "Your account is suspended." };
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("askapple_reviews")
+      .insert({
+        author_id: user.id,
+        product_name: productName,
+        product_type: productType,
+        title,
+        body,
+        rating: input.rating,
+        pros: input.pros?.trim() || null,
+        cons: input.cons?.trim() || null,
+        video_path: input.videoPath || null,
+      } as any)
+      .select("id")
+      .single();
+
+    if (error) return { ok: false, error: error.message };
+
+    revalidatePath("/");
+    revalidatePath("/reviews");
+    revalidatePath("/compare");
+    return { ok: true, id: (data as any).id };
+  } catch (error) {
+    return { ok: false, error: message(error) };
+  }
+}
+
 /** Update the signed-in user's display name and bio. */
 export async function updateProfile(input: {
   fullName: string;

@@ -262,6 +262,50 @@ export interface Database {
           created_at?: string;
         };
       };
+      askapple_reviews: {
+        Row: {
+          id: string;
+          author_id: string;
+          product_name: string;
+          product_type: string;
+          title: string;
+          body: string;
+          rating: number;
+          pros: string | null;
+          cons: string | null;
+          video_path: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          author_id: string;
+          product_name: string;
+          product_type?: string;
+          title: string;
+          body: string;
+          rating: number;
+          pros?: string | null;
+          cons?: string | null;
+          video_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          author_id?: string;
+          product_name?: string;
+          product_type?: string;
+          title?: string;
+          body?: string;
+          rating?: number;
+          pros?: string | null;
+          cons?: string | null;
+          video_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
     Views: {
       [_ in never]: never;
@@ -292,6 +336,7 @@ export type Post = Database["public"]["Tables"]["askapple_posts"]["Row"];
 export type Vote = Database["public"]["Tables"]["askapple_votes"]["Row"];
 export type Bookmark = Database["public"]["Tables"]["askapple_bookmarks"]["Row"];
 export type Report = Database["public"]["Tables"]["askapple_reports"]["Row"];
+export type Review = Database["public"]["Tables"]["askapple_reviews"]["Row"];
 
 // Joined shapes used by the UI.
 export type AuthorSummary = Pick<
@@ -305,5 +350,9 @@ export type ThreadWithRelations = Thread & {
 };
 
 export type PostWithAuthor = Post & {
+  profiles: AuthorSummary | null;
+};
+
+export type ReviewWithAuthor = Review & {
   profiles: AuthorSummary | null;
 };
