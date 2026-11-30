@@ -472,7 +472,7 @@ export async function submitUsabilityRating(input: {
   }
 }
 
-/** Suggest a top rival for a product. It goes live immediately. */
+/** Suggest a top competitor for a product. It goes live immediately. */
 export async function submitRival(input: {
   productName: string;
   productType: string;
@@ -487,7 +487,7 @@ export async function submitRival(input: {
       return { ok: false, error: "Choose a product first." };
     }
     if (rivalName.length < 2 || rivalName.length > 120) {
-      return { ok: false, error: "Top rival must be between 2 and 120 characters." };
+      return { ok: false, error: "Top competitor must be between 2 and 120 characters." };
     }
 
     const user = await getServerUser();
@@ -512,7 +512,7 @@ export async function submitRival(input: {
       return {
         ok: false,
         error: error.message.toLowerCase().includes("schema cache")
-          ? "Rival submissions are not set up yet. Run migration 19 in Supabase."
+          ? "Competitor submissions are not set up yet. Run migration 19 in Supabase."
           : error.message,
       };
     }

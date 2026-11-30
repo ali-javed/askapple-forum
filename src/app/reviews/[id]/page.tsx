@@ -136,7 +136,7 @@ export default async function ReviewDetailPage({
           <ProductSpecs
             productName={review.product_name}
             rivalName={rival}
-            rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+            rivalLabel={approvedRival ? "Top competitor · community pick" : "Top competitor"}
             summaries={usabilitySummaries}
           />
         </div>

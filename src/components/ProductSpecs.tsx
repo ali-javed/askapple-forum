@@ -96,7 +96,7 @@ function SpecCard({
 export default function ProductSpecs({
   productName,
   rivalName = null,
-  rivalLabel = "Top rival",
+  rivalLabel = "Top competitor",
   summaries,
   compact = false,
 }: {
@@ -128,7 +128,7 @@ export default function ProductSpecs({
         />
       ) : (
         <div className="rounded-xl border border-dashed border-gray-300 p-3 text-xs text-gray-400 dark:border-neutral-700">
-          No rival selected yet.
+          No competitor selected yet.
         </div>
       )}
     </div>

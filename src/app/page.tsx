@@ -38,13 +38,13 @@ export default async function HomePage() {
           "id, title, is_solved, is_locked, is_pinned, view_count, post_count, last_activity_at, created_at, profiles:askapple_profiles!askapple_threads_author_id_fkey(id, full_name, avatar_url, reputation, role)",
         )
         .order("last_activity_at", { ascending: false })
-        .limit(8),
+        .limit(5),
       supabase.from("askapple_threads").select("*", { count: "exact", head: true }),
       supabase
         .from("askapple_reviews")
         .select(REVIEW_SELECT)
         .order("created_at", { ascending: false })
-        .limit(500),
+        .limit(1000),
       supabase
         .from("askapple_rival_submissions")
         .select("id, product_name, rival_name, status, created_at")
@@ -74,7 +74,7 @@ export default async function HomePage() {
 
   const featuredProducts = [...groupedReviews.entries()]
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-    .slice(0, 4)
+    .slice(0, 3)
     .map(([name]) => name);
 
   return (
@@ -190,7 +190,7 @@ export default async function HomePage() {
                       <ProductSpecs
                         productName={productName}
                         rivalName={rival}
-                        rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                        rivalLabel={approvedRival ? "Top competitor · community pick" : "Top competitor"}
                         summaries={usabilitySummaries}
                         compact
                       />
@@ -229,8 +229,8 @@ export default async function HomePage() {
           <h2 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
             Recent questions
           </h2>
-          <Link href="/search" className="text-sm text-[#0071e3] hover:underline">
-            See all
+          <Link href="/questions" className="text-sm text-[#0071e3] hover:underline">
+            All questions
           </Link>
         </div>
         {recentThreads.length === 0 ? (

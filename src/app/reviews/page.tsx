@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Product reviews",
   description:
-    "Honest, hands-on Apple product reviews from the iDiscussion community. Browse by category and model, see top rivals, and watch video reviews.",
+    "Honest, hands-on Apple product reviews from the iDiscussion community. Browse by category and model, see top competitors, and watch video reviews.",
   alternates: { canonical: "/reviews" },
 };
 
@@ -143,7 +143,7 @@ export default async function ReviewsPage({
             href="/rivals/new"
             className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-medium hover:bg-white dark:border-neutral-700 dark:hover:bg-neutral-900"
           >
-            Suggest a rival
+            Suggest a competitor
           </Link>
           <Link
             href="/reviews/new"
@@ -221,7 +221,7 @@ export default async function ReviewsPage({
                       <ProductSpecs
                         productName={productName}
                         rivalName={rival}
-                        rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                        rivalLabel={approvedRival ? "Top competitor · community pick" : "Top competitor"}
                         summaries={usabilitySummaries}
                       />
                     </div>
@@ -245,7 +245,7 @@ export default async function ReviewsPage({
                     href="/rivals/new"
                     className="mt-3 inline-block text-xs text-[#0071e3] hover:underline"
                   >
-                    Suggest a different rival
+                    Suggest a different competitor
                   </Link>
 
                   {productReviews.length > 0 ? (

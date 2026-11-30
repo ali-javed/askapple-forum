@@ -52,7 +52,7 @@ export default function RivalForm() {
           Thanks — suggestion received.
         </h2>
         <p className="mt-2 text-sm text-green-800 dark:text-green-300">
-          Top rival suggestion submitted.
+          Top competitor suggestion submitted.
         </p>
         <div className="mt-4 rounded-xl border border-green-200 bg-white/60 p-4 dark:border-green-900 dark:bg-neutral-950/40">
           <p className="text-xs font-medium text-gray-700 dark:text-neutral-200">
@@ -114,11 +114,11 @@ export default function RivalForm() {
       </div>
 
       <div>
-        <label className="text-sm font-medium text-gray-800 dark:text-neutral-200" htmlFor="rival">
-          Top rival
+        <label className="text-sm font-medium text-gray-800 dark:text-neutral-200" htmlFor="competitor">
+          Top competitor
         </label>
         <input
-          id="rival"
+          id="competitor"
           className={inputClass}
           placeholder="e.g. Samsung Galaxy S26 Ultra"
           value={rivalName}
