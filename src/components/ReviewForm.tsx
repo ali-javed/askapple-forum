@@ -30,8 +30,6 @@ export default function ReviewForm({
   );
   const [title, setTitle] = useState("");
   const [rating, setRating] = useState(5);
-  const [pros, setPros] = useState("");
-  const [cons, setCons] = useState("");
   const [body, setBody] = useState("");
   const [guestName, setGuestName] = useState("");
   const [video, setVideo] = useState<File | null>(null);
@@ -129,8 +127,6 @@ export default function ReviewForm({
         title,
         body,
         rating,
-        pros,
-        cons,
         videoPath,
       });
 
@@ -258,37 +254,6 @@ export default function ReviewForm({
           <span className="ml-2 text-sm text-gray-500 dark:text-neutral-400">
             {rating} / 5
           </span>
-        </div>
-      </div>
-
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <div>
-          <label className={labelClass} htmlFor="pros">
-            What worked well
-          </label>
-          <textarea
-            id="pros"
-            value={pros}
-            onChange={(event) => setPros(event.target.value)}
-            rows={3}
-            maxLength={2000}
-            placeholder="Battery, display, build quality…"
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="cons">
-            What could be better
-          </label>
-          <textarea
-            id="cons"
-            value={cons}
-            onChange={(event) => setCons(event.target.value)}
-            rows={3}
-            maxLength={2000}
-            placeholder="Price, overheating, missing features…"
-            className={inputClass}
-          />
         </div>
       </div>
 

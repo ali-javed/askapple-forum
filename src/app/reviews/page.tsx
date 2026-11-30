@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 const REVIEW_SELECT =
-  "id, product_name, product_type, title, body, rating, pros, cons, video_path, created_at, updated_at, profiles:askapple_profiles!askapple_reviews_author_id_fkey(id, full_name, avatar_url, reputation, role)";
+  "id, product_name, product_type, title, body, rating, video_path, created_at, updated_at, profiles:askapple_profiles!askapple_reviews_author_id_fkey(id, full_name, avatar_url, reputation, role)";
 
 function ReviewCard({ review }: { review: ReviewWithAuthor }) {
   const authorName = review.profiles?.full_name || "Guest";

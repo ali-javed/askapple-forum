@@ -19,7 +19,7 @@ import type { ReviewWithAuthor, RivalSubmission } from "@/types/database";
 export const dynamic = "force-dynamic";
 
 const REVIEW_SELECT =
-  "id, product_name, product_type, title, body, rating, pros, cons, video_path, created_at, updated_at, profiles:askapple_profiles!askapple_reviews_author_id_fkey(id, full_name, avatar_url, reputation, role)";
+  "id, product_name, product_type, title, body, rating, video_path, created_at, updated_at, profiles:askapple_profiles!askapple_reviews_author_id_fkey(id, full_name, avatar_url, reputation, role)";
 
 async function loadReview(id: string): Promise<ReviewWithAuthor | null> {
   const supabase = await createClient();
@@ -87,14 +87,6 @@ export default async function ReviewDetailPage({
 
   const authorName = review.profiles?.full_name || "Guest";
   const videoUrl = reviewVideoUrl(review.video_path);
-  const pros = review.pros
-    ?.split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const cons = review.cons
-    ?.split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -189,35 +181,6 @@ export default async function ReviewDetailPage({
             >
               Your browser does not support embedded video.
             </video>
-          </div>
-        )}
-
-        {(pros?.length || cons?.length) && (
-          <div className="mt-7 grid gap-4 sm:grid-cols-2">
-            {pros && pros.length > 0 && (
-              <div className="rounded-2xl border border-green-200 bg-green-50 p-5 dark:border-green-900/40 dark:bg-green-950/20">
-                <h2 className="text-sm font-semibold text-green-800 dark:text-green-300">
-                  What worked well
-                </h2>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-green-900/80 dark:text-green-200/80">
-                  {pros.map((line, index) => (
-                    <li key={index}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {cons && cons.length > 0 && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/40 dark:bg-amber-950/20">
-                <h2 className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                  What could be better
-                </h2>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-amber-900/80 dark:text-amber-200/80">
-                  {cons.map((line, index) => (
-                    <li key={index}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         )}
 

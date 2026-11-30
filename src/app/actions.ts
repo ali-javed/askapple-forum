@@ -374,8 +374,6 @@ export async function createReview(input: {
   title: string;
   body: string;
   rating: number;
-  pros?: string;
-  cons?: string;
   videoPath?: string | null;
 }): Promise<ActionResult> {
   try {
@@ -411,8 +409,6 @@ export async function createReview(input: {
         title,
         body,
         rating: input.rating,
-        pros: input.pros?.trim() || null,
-        cons: input.cons?.trim() || null,
         video_path: input.videoPath || null,
       } as any)
       .select("id")
