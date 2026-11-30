@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Write a product review",
-  description: "Share your hands-on experience with an Apple device or accessory on iDiscussion.",
+  description:
+    "Share your hands-on experience with Apple devices, rivals, and accessories on iDiscussion.",
   alternates: { canonical: "/reviews/new" },
   robots: { index: false, follow: true },
 };
@@ -36,7 +37,8 @@ export default async function NewReviewPage() {
         Write a product review
       </h1>
       <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
-        Tell the community what worked, what didn&apos;t, and attach a video if you have one.
+        Tell the community what worked, what didn&apos;t, and attach a video if you have one. Choose
+        Other for Samsung or other non-Apple products.
       </p>
 
       <div className="mt-7">

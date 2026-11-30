@@ -141,6 +141,8 @@ export default async function ReviewDetailPage({
           productName={review.product_name}
           rivalName={rival}
           rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+          appleLabel={review.product_type === "Other" ? "Other product" : "Apple"}
+          showRivalPlaceholder={review.product_type !== "Other"}
           summaries={usabilitySummaries}
         />
       </div>

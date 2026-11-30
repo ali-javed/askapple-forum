@@ -155,7 +155,7 @@ export default async function ReviewsPage({
       </section>
 
       <section className="mb-8">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {PRODUCT_TYPES.map((category) => {
             const count = allReviews.filter((review) => review.product_type === category).length;
             const selected = activeType === category;
@@ -219,6 +219,8 @@ export default async function ReviewsPage({
                       productName={productName}
                       rivalName={rival}
                       rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                      appleLabel={activeType === "Other" ? "Other product" : "Apple"}
+                      showRivalPlaceholder={activeType !== "Other"}
                       summaries={usabilitySummaries}
                     />
                   </div>

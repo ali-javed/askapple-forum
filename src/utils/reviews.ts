@@ -1,7 +1,7 @@
 export const REVIEW_VIDEO_BUCKET = "askapple-review-videos";
 
-/** The five review categories. Duo is intentionally left without reviews. */
-export const PRODUCT_TYPES = ["iPhone", "Mac", "AirPods", "Watch", "Duo"] as const;
+/** Review categories. Duo is intentionally left without reviews. */
+export const PRODUCT_TYPES = ["iPhone", "Mac", "AirPods", "Watch", "Duo", "Other"] as const;
 
 export type ProductType = (typeof PRODUCT_TYPES)[number];
 
@@ -11,6 +11,7 @@ export const CATEGORY_BLURBS: Record<ProductType, string> = {
   AirPods: "AirPods Pro, AirPods Max and wireless audio.",
   Watch: "Every Apple Watch model, from Series to Ultra.",
   Duo: "The Duo category is open — no reviews have been posted yet.",
+  Other: "Reviews for rival devices and other products the community uses.",
 };
 
 /** Product models shown inside each category, ordered like Apple's own lineup. */
@@ -27,6 +28,7 @@ export const PRODUCT_ORDER: Record<ProductType, string[]> = {
   AirPods: ["AirPods Pro 3", "AirPods Max 2"],
   Watch: ["Apple Watch Series 12", "Apple Watch Ultra 3", "Apple Watch Series 11"],
   Duo: ["iPhone Duo"],
+  Other: [],
 };
 
 /** Best-known non-Apple rival shown next to each product. */

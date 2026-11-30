@@ -131,7 +131,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mb-6 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mb-6 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {PRODUCT_TYPES.map((category) => {
             const count = allReviews.filter((review) => review.product_type === category).length;
             return (
@@ -192,6 +192,8 @@ export default async function HomePage() {
                       productName={productName}
                       rivalName={rival}
                       rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                      appleLabel={category === "Other" ? "Other product" : "Apple"}
+                      showRivalPlaceholder={category !== "Other"}
                       summaries={usabilitySummaries}
                       compact
                     />
