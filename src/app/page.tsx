@@ -131,7 +131,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mb-6 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mb-6 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {PRODUCT_TYPES.map((category) => {
             const count = allReviews.filter((review) => review.product_type === category).length;
             return (

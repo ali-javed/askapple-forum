@@ -1,7 +1,7 @@
 export const REVIEW_VIDEO_BUCKET = "askapple-review-videos";
 
-/** Review categories. Duo is intentionally left without reviews. */
-export const PRODUCT_TYPES = ["iPhone", "Mac", "AirPods", "Watch", "Duo", "Other"] as const;
+/** Review categories. */
+export const PRODUCT_TYPES = ["iPhone", "Mac", "AirPods", "Watch", "Other"] as const;
 
 export type ProductType = (typeof PRODUCT_TYPES)[number];
 
@@ -10,7 +10,6 @@ export const CATEGORY_BLURBS: Record<ProductType, string> = {
   Mac: "MacBooks, Mac mini, iMac and macOS.",
   AirPods: "AirPods Pro, AirPods Max and wireless audio.",
   Watch: "Every Apple Watch model, from Series to Ultra.",
-  Duo: "The Duo category is open — no reviews have been posted yet.",
   Other: "",
 };
 
@@ -27,7 +26,6 @@ export const PRODUCT_ORDER: Record<ProductType, string[]> = {
   Mac: ["MacBook Neo", "MacBook Pro M4 Pro", "MacBook Air M4", "Mac mini M4"],
   AirPods: ["AirPods Pro 3", "AirPods Max 2"],
   Watch: ["Apple Watch Series 12", "Apple Watch Ultra 3", "Apple Watch Series 11"],
-  Duo: ["iPhone Duo"],
   Other: [],
 };
 

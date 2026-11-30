@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Avatar from "@/components/Avatar";
 import ProductSpecs from "@/components/ProductSpecs";
 import Stars from "@/components/Stars";
@@ -71,6 +72,7 @@ export default async function ReviewsPage({
   searchParams: Promise<{ type?: string }>;
 }) {
   const { type } = await searchParams;
+  if (type === "Duo") redirect("/reviews?type=iPhone");
   const activeType =
     type && PRODUCT_TYPES.includes(type as ProductType) ? (type as ProductType) : null;
 
@@ -116,7 +118,7 @@ export default async function ReviewsPage({
   }
 
   // Show the full model catalog for the selected category, including models
-  // that have no reviews yet (such as the Duo).
+  // that have no reviews yet.
   const catalog = activeType
     ? sortProducts(activeType, [
         ...new Set([...grouped.keys(), ...(PRODUCT_ORDER[activeType] ?? [])]),
@@ -155,7 +157,7 @@ export default async function ReviewsPage({
       </section>
 
       <section className="mb-8">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {PRODUCT_TYPES.map((category) => {
             const count = allReviews.filter((review) => review.product_type === category).length;
             const selected = activeType === category;

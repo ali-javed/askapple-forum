@@ -6,11 +6,7 @@ import { getBrowserSupabaseClient } from "@/utils/supabase/browser";
 import { submitRival } from "@/app/actions";
 import { PRODUCT_ORDER, PRODUCT_TYPES } from "@/utils/reviews";
 
-const PRODUCTS = [
-  ...new Set(
-    PRODUCT_TYPES.filter((type) => type !== "Duo").flatMap((type) => PRODUCT_ORDER[type]),
-  ),
-];
+const PRODUCTS = [...new Set(PRODUCT_TYPES.flatMap((type) => PRODUCT_ORDER[type]))];
 
 export default function RivalForm() {
   const [productName, setProductName] = useState(PRODUCTS[0] ?? "");
