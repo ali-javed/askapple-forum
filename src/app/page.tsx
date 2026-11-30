@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import ProductSpecs from "@/components/ProductSpecs";
 import Stars from "@/components/Stars";
 import ThreadCard from "@/components/ThreadCard";
 import { createClient } from "@/utils/supabase/server";
@@ -7,12 +8,11 @@ import { timeAgo } from "@/utils/format";
 import {
   CATEGORY_BLURBS,
   PRODUCT_ORDER,
-  PRODUCT_PRICES,
   PRODUCT_RIVALS,
   PRODUCT_TYPES,
   averageRating,
   formatRating,
-  rivalPrice,
+  summarizeUsability,
 } from "@/utils/reviews";
 import type { ProductType } from "@/utils/reviews";
 import type { ReviewWithAuthor, RivalSubmission, ThreadWithRelations } from "@/types/database";
@@ -29,30 +29,38 @@ const REVIEW_SELECT =
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [recentResult, countResult, reviewsResult, rivalResult] = await Promise.all([
-    supabase
-      .from("askapple_threads")
-      .select(
-        "id, title, is_solved, is_locked, is_pinned, view_count, post_count, last_activity_at, created_at, profiles:askapple_profiles!askapple_threads_author_id_fkey(id, full_name, avatar_url, reputation, role)",
-      )
-      .order("last_activity_at", { ascending: false })
-      .limit(8),
-    supabase.from("askapple_threads").select("*", { count: "exact", head: true }),
-    supabase
-      .from("askapple_reviews")
-      .select(REVIEW_SELECT)
-      .order("created_at", { ascending: false })
-      .limit(500),
-    supabase
-      .from("askapple_rival_submissions")
-      .select("id, product_name, rival_name, status")
-      .eq("status", "approved")
-      .limit(1000),
-  ]);
+  const [recentResult, countResult, reviewsResult, rivalResult, usabilityResult] =
+    await Promise.all([
+      supabase
+        .from("askapple_threads")
+        .select(
+          "id, title, is_solved, is_locked, is_pinned, view_count, post_count, last_activity_at, created_at, profiles:askapple_profiles!askapple_threads_author_id_fkey(id, full_name, avatar_url, reputation, role)",
+        )
+        .order("last_activity_at", { ascending: false })
+        .limit(8),
+      supabase.from("askapple_threads").select("*", { count: "exact", head: true }),
+      supabase
+        .from("askapple_reviews")
+        .select(REVIEW_SELECT)
+        .order("created_at", { ascending: false })
+        .limit(500),
+      supabase
+        .from("askapple_rival_submissions")
+        .select("id, product_name, rival_name, status")
+        .eq("status", "approved")
+        .limit(1000),
+      supabase
+        .from("askapple_usability_ratings")
+        .select("product_name, rating")
+        .limit(10000),
+    ]);
 
   const recentThreads = (recentResult.data ?? []) as unknown as ThreadWithRelations[];
   const totalThreads = countResult.count ?? 0;
   const allReviews = (reviewsResult.data ?? []) as unknown as ReviewWithAuthor[];
+  const usabilitySummaries = summarizeUsability(
+    (usabilityResult.data ?? []) as Array<{ product_name: string; rating: number }>,
+  );
 
   const approvedRivals = new Map<string, RivalSubmission>();
   for (const row of (rivalResult.data ?? []) as unknown as RivalSubmission[]) {
@@ -157,7 +165,6 @@ export default async function HomePage() {
               const latest = productReviews[0];
               const approvedRival = approvedRivals.get(productName.trim().toLowerCase());
               const rival = approvedRival?.rival_name ?? PRODUCT_RIVALS[productName];
-              const rivalPriceLabel = rivalPrice(rival);
               const avg = averageRating(productReviews.map((review) => review.rating));
               const category =
                 PRODUCT_TYPES.find((type) => PRODUCT_ORDER[type].includes(productName)) ?? "Other";
@@ -169,25 +176,9 @@ export default async function HomePage() {
                   className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {productName}
-                        </h3>
-                        {PRODUCT_PRICES[productName] && (
-                          <span className="text-xs font-medium text-gray-600 dark:text-neutral-300">
-                            {PRODUCT_PRICES[productName]} US
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <Stars rating={avg} />
-                        <span className="text-xs text-gray-500 dark:text-neutral-400">
-                          {formatRating(avg)} · {productReviews.length} review
-                          {productReviews.length === 1 ? "" : "s"}
-                        </span>
-                      </div>
-                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      {productName}
+                    </h3>
                     <Link
                       href={`/reviews?type=${encodeURIComponent(category)}`}
                       className="text-xs text-[#0071e3] hover:underline"
@@ -196,12 +187,23 @@ export default async function HomePage() {
                     </Link>
                   </div>
 
-                  {rival && (
-                    <p className="mt-3 text-xs text-gray-500 dark:text-neutral-400">
-                      Top rival: <span className="font-medium text-gray-700 dark:text-neutral-200">{rival}</span>
-                      {rivalPriceLabel ? ` · ${rivalPriceLabel} US` : " · price being added"}
-                    </p>
-                  )}
+                  <div className="mt-3">
+                    <ProductSpecs
+                      productName={productName}
+                      rivalName={rival}
+                      rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                      summaries={usabilitySummaries}
+                      compact
+                    />
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <Stars rating={avg} />
+                    <span className="text-xs text-gray-500 dark:text-neutral-400">
+                      {formatRating(avg)} · {productReviews.length} review
+                      {productReviews.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
 
                   <Link
                     href={`/reviews/${latest.id}`}

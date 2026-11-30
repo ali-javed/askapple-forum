@@ -428,6 +428,54 @@ export async function createReview(input: {
   }
 }
 
+/**
+ * Submit a 1-5 usability rating. Anonymous by design: nothing about the
+ * submitter is stored, and no sign-in is required.
+ */
+export async function submitUsabilityRating(input: {
+  productName: string;
+  rating: number;
+  company?: string;
+}): Promise<ActionResult> {
+  try {
+    // Honeypot: bots fill every field, people never see this one.
+    if (input.company?.trim()) return { ok: true };
+
+    const productName = input.productName.trim();
+    if (productName.length < 1 || productName.length > 120) {
+      return { ok: false, error: "Choose a product first." };
+    }
+    if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
+      return { ok: false, error: "Choose a rating between 1 and 5 stars." };
+    }
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("askapple_usability_ratings")
+      .insert({
+        product_name: productName,
+        rating: input.rating,
+      } as any)
+      .select("id")
+      .single();
+
+    if (error) {
+      return {
+        ok: false,
+        error: error.message.toLowerCase().includes("schema cache")
+          ? "Usability ratings are not set up yet. Ask the moderator to run migration 18."
+          : error.message,
+      };
+    }
+
+    revalidatePath("/");
+    revalidatePath("/reviews");
+    return { ok: true, id: (data as any).id };
+  } catch (error) {
+    return { ok: false, error: message(error) };
+  }
+}
+
 /** Suggest a top rival for a product. Moderators decide what gets displayed. */
 export async function submitRival(input: {
   productName: string;
@@ -466,7 +514,7 @@ export async function submitRival(input: {
       return {
         ok: false,
         error: error.message.toLowerCase().includes("schema cache")
-          ? "Rival submissions are not set up yet. Ask the moderator to run migration 0008."
+          ? "Rival submissions are not set up yet. Ask the moderator to run migration 18."
           : error.message,
       };
     }

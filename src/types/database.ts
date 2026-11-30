@@ -338,6 +338,29 @@ export interface Database {
           updated_at?: string;
         };
       };
+      askapple_usability_ratings: {
+        Row: {
+          id: string;
+          product_name: string;
+          rating: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          product_name: string;
+          rating: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          product_name?: string;
+          rating?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
     Views: {
       [_ in never]: never;
@@ -371,6 +394,8 @@ export type Report = Database["public"]["Tables"]["askapple_reports"]["Row"];
 export type Review = Database["public"]["Tables"]["askapple_reviews"]["Row"];
 export type RivalSubmission =
   Database["public"]["Tables"]["askapple_rival_submissions"]["Row"];
+export type UsabilityRating =
+  Database["public"]["Tables"]["askapple_usability_ratings"]["Row"];
 
 // Joined shapes used by the UI.
 export type AuthorSummary = Pick<

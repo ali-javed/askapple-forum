@@ -2,16 +2,16 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Avatar from "@/components/Avatar";
+import ProductSpecs from "@/components/ProductSpecs";
 import Stars from "@/components/Stars";
 import { createClient } from "@/utils/supabase/server";
 import { SITE_URL } from "@/utils/site";
 import { timeAgo } from "@/utils/format";
 import {
-  PRODUCT_PRICES,
   PRODUCT_RIVALS,
   formatRating,
   reviewVideoUrl,
-  rivalPrice,
+  summarizeUsability,
 } from "@/utils/reviews";
 import type { ReviewWithAuthor, RivalSubmission } from "@/types/database";
 
@@ -64,15 +64,23 @@ export default async function ReviewDetailPage({
   if (!review) notFound();
 
   const supabase = await createClient();
-  const { data: rivalData } = await supabase
-    .from("askapple_rival_submissions")
-    .select("id, product_name, rival_name, status")
-    .eq("status", "approved")
-    .eq("product_name", review.product_name)
-    .maybeSingle();
+  const [{ data: rivalData }, { data: usabilityData }] = await Promise.all([
+    supabase
+      .from("askapple_rival_submissions")
+      .select("id, product_name, rival_name, status")
+      .eq("status", "approved")
+      .eq("product_name", review.product_name)
+      .maybeSingle(),
+    supabase
+      .from("askapple_usability_ratings")
+      .select("product_name, rating")
+      .limit(10000),
+  ]);
   const approvedRival = rivalData as unknown as RivalSubmission | null;
   const rival = approvedRival?.rival_name ?? PRODUCT_RIVALS[review.product_name];
-  const rivalPriceLabel = rivalPrice(rival);
+  const usabilitySummaries = summarizeUsability(
+    (usabilityData ?? []) as Array<{ product_name: string; rating: number }>,
+  );
 
   const authorName = review.profiles?.full_name || "Guest";
   const videoUrl = reviewVideoUrl(review.video_path);
@@ -128,7 +136,16 @@ export default async function ReviewDetailPage({
         </Link>
       </nav>
 
-      <article className="mt-6">
+      <div className="mt-6">
+        <ProductSpecs
+          productName={review.product_name}
+          rivalName={rival}
+          rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+          summaries={usabilitySummaries}
+        />
+      </div>
+
+      <article className="mt-8">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full bg-blue-50 px-2.5 py-1 font-medium text-[#0071e3] dark:bg-blue-950/40">
             {review.product_type}
@@ -136,24 +153,6 @@ export default async function ReviewDetailPage({
           <span className="font-medium text-gray-600 dark:text-neutral-300">
             {review.product_name}
           </span>
-          {PRODUCT_PRICES[review.product_name] && (
-            <span className="rounded-full bg-blue-50 px-2.5 py-1 font-medium text-[#0071e3] dark:bg-blue-950/40">
-              {PRODUCT_PRICES[review.product_name]} US
-            </span>
-          )}
-          {rival && (
-            <>
-              <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
-                {approvedRival ? "Community pick: " : "Top rival: "}
-                {rival}
-              </span>
-              {rivalPriceLabel && (
-                <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600 dark:bg-neutral-800 dark:text-neutral-300">
-                  {rivalPriceLabel} US
-                </span>
-              )}
-            </>
-          )}
         </div>
 
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">

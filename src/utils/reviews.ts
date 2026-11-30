@@ -89,6 +89,91 @@ export const RIVAL_PRICES: Record<string, string> = {
   "Garmin Fenix 8": "$999.99",
 };
 
+/**
+ * Battery / playback figures collected from Apple specs and published reviews.
+ * Kept short so both the Apple product and its rival can be shown at a glance.
+ */
+export const PRODUCT_BATTERY: Record<string, string> = {
+  "iPhone 18 Pro Max": "Up to 45h video · 30h typical",
+  "iPhone Duo": "44h outer · 31h inner video",
+  "iPhone 18 Pro": "Up to 36h video · 24h typical",
+  "iPhone 18": "Not announced",
+  "iPhone 17 Pro": "Up to 33h video · 30h streamed",
+  "iPhone 17": "Up to 30h video · 27h streamed",
+  "MacBook Neo": "Up to 16h video streaming",
+  "MacBook Pro M4 Pro": "Up to 22h video streaming",
+  "MacBook Air M4": "Up to 18h video streaming",
+  "Mac mini M4": "No battery",
+  "AirPods Pro 3": "8h ANC · 24h with case",
+  "AirPods Max 2": "Up to 20h listening with ANC",
+  "Apple Watch Series 12": "24h normal · 38h low power",
+  "Apple Watch Ultra 3": "42h normal · 72h low power",
+  "Apple Watch Series 11": "24h normal · 38h low power",
+};
+
+/** Battery / playback figures for the non-Apple rivals we currently show. */
+export const RIVAL_BATTERY: Record<string, string> = {
+  "Samsung Galaxy S26 Ultra": "Up to 31h video playback",
+  "Samsung Galaxy Z Fold 8": "Up to 26h video playback",
+  "Samsung Galaxy Z Fold8": "Up to 26h video playback",
+  "Samsung Galaxy S26": "Up to 29h video playback",
+  "Samsung Galaxy S25 Ultra": "Up to 31h video playback",
+  "Samsung Galaxy S25": "Up to 28h video playback",
+  "Microsoft Surface Laptop 7": "Up to 19h video playback",
+  "Microsoft Surface Laptop Studio 2": "Up to 19h video playback",
+  "Beelink SER9 Mini PC": "No battery",
+  "Samsung Galaxy Buds3 Pro": "6h ANC · 26h with case",
+  "Sony WH-1000XM6": "Up to 30h listening with ANC",
+  "Samsung Galaxy Watch 8": "Up to 40h normal use",
+  "Garmin fēnix 8": "Up to 16 days smartwatch mode",
+  "Garmin Fenix 8": "Up to 16 days smartwatch mode",
+};
+
+/** Case-insensitive battery lookup for both Apple models and approved rival names. */
+export function batteryFor(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const trimmed = name.trim();
+  const lookup = (map: Record<string, string>) => {
+    if (map[trimmed]) return map[trimmed];
+    const match = Object.keys(map).find((key) => key.toLowerCase() === trimmed.toLowerCase());
+    return match ? map[match] : null;
+  };
+  return lookup(PRODUCT_BATTERY) ?? lookup(RIVAL_BATTERY);
+}
+
+export type UsabilitySummary = { average: number; count: number };
+
+/** Aggregate anonymous 1-5 usability ratings by product name. */
+export function summarizeUsability(
+  rows: Array<{ product_name: string; rating: number }>,
+): Record<string, UsabilitySummary> {
+  const totals = new Map<string, { sum: number; count: number }>();
+  for (const row of rows) {
+    const key = row.product_name.trim().toLowerCase();
+    if (!key || !Number.isFinite(row.rating)) continue;
+    const current = totals.get(key) ?? { sum: 0, count: 0 };
+    current.sum += row.rating;
+    current.count += 1;
+    totals.set(key, current);
+  }
+  const summaries: Record<string, UsabilitySummary> = {};
+  for (const [key, value] of totals.entries()) {
+    summaries[key] = {
+      average: value.sum / value.count,
+      count: value.count,
+    };
+  }
+  return summaries;
+}
+
+export function usabilityFor(
+  summaries: Record<string, UsabilitySummary>,
+  name: string | null | undefined,
+): UsabilitySummary | null {
+  if (!name) return null;
+  return summaries[name.trim().toLowerCase()] ?? null;
+}
+
 /** Case-insensitive lookup so moderator-approved names still get a price. */
 export function rivalPrice(name: string | null | undefined): string | null {
   if (!name) return null;

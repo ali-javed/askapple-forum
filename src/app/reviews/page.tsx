@@ -1,20 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Avatar from "@/components/Avatar";
+import ProductSpecs from "@/components/ProductSpecs";
 import Stars from "@/components/Stars";
 import { createClient } from "@/utils/supabase/server";
 import { timeAgo } from "@/utils/format";
 import {
   CATEGORY_BLURBS,
   PRODUCT_ORDER,
-  PRODUCT_PRICES,
   PRODUCT_RIVALS,
   PRODUCT_TYPES,
   averageRating,
-  rivalPrice,
   formatRating,
   reviewVideoUrl,
   sortProducts,
+  summarizeUsability,
 } from "@/utils/reviews";
 import type { ProductType } from "@/utils/reviews";
 import type { ReviewWithAuthor, RivalSubmission } from "@/types/database";
@@ -82,16 +82,26 @@ export default async function ReviewsPage({
     .limit(5000);
 
   // Approved rival suggestions (chosen by a moderator) override the seeded rivals.
-  const { data: rivalData } = await supabase
-    .from("askapple_rival_submissions")
-    .select("id, product_name, rival_name, status")
-    .eq("status", "approved")
-    .limit(1000);
+  const [{ data: rivalData }, { data: usabilityData }] = await Promise.all([
+    supabase
+      .from("askapple_rival_submissions")
+      .select("id, product_name, rival_name, status")
+      .eq("status", "approved")
+      .limit(1000),
+    supabase
+      .from("askapple_usability_ratings")
+      .select("product_name, rating")
+      .limit(10000),
+  ]);
 
   const approvedRivals = new Map<string, RivalSubmission>();
   for (const row of (rivalData ?? []) as unknown as RivalSubmission[]) {
     approvedRivals.set(row.product_name.trim().toLowerCase(), row);
   }
+
+  const usabilitySummaries = summarizeUsability(
+    (usabilityData ?? []) as Array<{ product_name: string; rating: number }>,
+  );
 
   const allReviews = (data ?? []) as unknown as ReviewWithAuthor[];
   const reviews = activeType
@@ -194,59 +204,36 @@ export default async function ReviewsPage({
               const productReviews = grouped.get(productName) ?? [];
               const approvedRival = approvedRivals.get(productName.trim().toLowerCase());
               const rival = approvedRival?.rival_name ?? PRODUCT_RIVALS[productName];
-              const rivalPriceLabel = rivalPrice(rival);
-              const price = PRODUCT_PRICES[productName];
               const avg = averageRating(productReviews.map((review) => review.rating));
               return (
                 <div
                   key={productName}
                   className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <div className="flex flex-wrap items-baseline gap-3">
-                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                          {productName}
-                        </h3>
-                        {price && (
-                          <span className="text-sm font-medium text-gray-700 dark:text-neutral-200">
-                            {price}
-                            <span className="ml-1 text-[11px] font-normal text-gray-400">
-                              US
-                            </span>
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        {productReviews.length > 0 ? (
-                          <>
-                            <Stars rating={avg} />
-                            <span className="text-xs text-gray-500 dark:text-neutral-400">
-                              {formatRating(avg)} · {productReviews.length} review
-                              {productReviews.length === 1 ? "" : "s"}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-xs text-gray-400">No reviews yet</span>
-                        )}
-                      </div>
-                    </div>
-                    {rival && (
-                      <div className="max-w-xs rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 dark:border-neutral-700 dark:bg-neutral-950">
-                        <p className="text-[10px] font-medium uppercase tracking-wide text-gray-400">
-                          {approvedRival ? "Top rival · community pick" : "Top rival"}
-                        </p>
-                        <p className="mt-0.5 text-sm font-medium text-gray-700 dark:text-neutral-200">
-                          {rival}
-                        </p>
-                        {rivalPriceLabel ? (
-                          <p className="mt-1 text-[11px] font-medium text-gray-600 dark:text-neutral-300">
-                            {rivalPriceLabel} US
-                          </p>
-                        ) : (
-                          <p className="mt-1 text-[11px] text-gray-400">Price being added</p>
-                        )}
-                      </div>
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    {productName}
+                  </h3>
+
+                  <div className="mt-3">
+                    <ProductSpecs
+                      productName={productName}
+                      rivalName={rival}
+                      rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                      summaries={usabilitySummaries}
+                    />
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {productReviews.length > 0 ? (
+                      <>
+                        <Stars rating={avg} />
+                        <span className="text-xs text-gray-500 dark:text-neutral-400">
+                          {formatRating(avg)} · {productReviews.length} review
+                          {productReviews.length === 1 ? "" : "s"}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-gray-400">No reviews yet</span>
                     )}
                   </div>
 
