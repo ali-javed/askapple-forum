@@ -83,12 +83,13 @@ export default async function ReviewsPage({
     .order("created_at", { ascending: false })
     .limit(5000);
 
-  // Approved rival suggestions (chosen by a moderator) override the seeded rivals.
+  // The newest community suggestion overrides the seeded rival for each product.
   const [{ data: rivalData }, { data: usabilityData }] = await Promise.all([
     supabase
       .from("askapple_rival_submissions")
       .select("id, product_name, rival_name, status")
       .eq("status", "approved")
+      .order("created_at", { ascending: false })
       .limit(1000),
     supabase
       .from("askapple_usability_ratings")
@@ -98,7 +99,8 @@ export default async function ReviewsPage({
 
   const approvedRivals = new Map<string, RivalSubmission>();
   for (const row of (rivalData ?? []) as unknown as RivalSubmission[]) {
-    approvedRivals.set(row.product_name.trim().toLowerCase(), row);
+    const key = row.product_name.trim().toLowerCase();
+    if (!approvedRivals.has(key)) approvedRivals.set(key, row);
   }
 
   const usabilitySummaries = summarizeUsability(

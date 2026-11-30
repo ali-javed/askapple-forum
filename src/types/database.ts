@@ -309,31 +309,31 @@ export interface Database {
       askapple_rival_submissions: {
         Row: {
           id: string;
-          author_id: string;
+          author_id: string | null;
           product_name: string;
           product_type: string;
           rival_name: string;
-          status: "pending" | "approved" | "rejected";
+          status: "approved" | "rejected";
           created_at: string;
           updated_at: string;
         };
         Insert: {
           id?: string;
-          author_id: string;
+          author_id?: string | null;
           product_name: string;
           product_type?: string;
           rival_name: string;
-          status?: "pending" | "approved" | "rejected";
+          status?: "approved" | "rejected";
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           id?: string;
-          author_id?: string;
+          author_id?: string | null;
           product_name?: string;
           product_type?: string;
           rival_name?: string;
-          status?: "pending" | "approved" | "rejected";
+          status?: "approved" | "rejected";
           created_at?: string;
           updated_at?: string;
         };

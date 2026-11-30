@@ -67,10 +67,7 @@ export default function Header() {
     { href: "/rivals/new", label: "Suggest a rival" },
     { href: "/search", label: "Search" },
     ...(user && (user.role === "moderator" || user.role === "admin")
-      ? [
-          { href: "/stats", label: "Stats" },
-          { href: "/rivals/moderation", label: "Rival suggestions" },
-        ]
+      ? [{ href: "/stats", label: "Stats" }]
       : []),
     ...(!user ? [{ href: "/signin", label: "Sign in" }] : []),
   ];
@@ -136,13 +133,6 @@ export default function Header() {
                         className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-neutral-800"
                       >
                         Stats
-                      </Link>
-                      <Link
-                        href="/rivals/moderation"
-                        onClick={() => setMenuOpen(false)}
-                        className="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-neutral-800"
-                      >
-                        Rival suggestions
                       </Link>
                     </>
                   )}

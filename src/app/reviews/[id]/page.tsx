@@ -70,6 +70,8 @@ export default async function ReviewDetailPage({
       .select("id, product_name, rival_name, status")
       .eq("status", "approved")
       .eq("product_name", review.product_name)
+      .order("created_at", { ascending: false })
+      .limit(1)
       .maybeSingle(),
     supabase
       .from("askapple_usability_ratings")

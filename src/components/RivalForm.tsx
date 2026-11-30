@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { getBrowserSupabaseClient } from "@/utils/supabase/browser";
 import { submitRival } from "@/app/actions";
 import { PRODUCT_ORDER, PRODUCT_TYPES } from "@/utils/reviews";
 
@@ -25,25 +24,6 @@ export default function RivalForm() {
     setError(null);
 
     try {
-      const supabase = getBrowserSupabaseClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        const { error: anonError } = await supabase.auth.signInAnonymously({
-          options: { data: { full_name: "Guest" } },
-        });
-        if (anonError) {
-          setError(
-            anonError.message ||
-              "Could not start a guest session. Anonymous sign-ins may need to be enabled.",
-          );
-          setPending(false);
-          return;
-        }
-      }
-
       const result = await submitRival({
         productName: finalProduct,
         productType:
@@ -71,8 +51,7 @@ export default function RivalForm() {
           Thanks — suggestion received.
         </h2>
         <p className="mt-2 text-sm text-green-800 dark:text-green-300">
-          A moderator will review it. If it is the best match, it will appear beside {finalProduct} on
-          the Reviews page. Prices are added by the team.
+          {rivalName} is now the top rival for {finalProduct}.
         </p>
         <Link
           href="/reviews"
@@ -121,7 +100,7 @@ export default function RivalForm() {
 
       <div>
         <label className="text-sm font-medium text-gray-800 dark:text-neutral-200" htmlFor="rival">
-          Top rival name
+          Top rival
         </label>
         <input
           id="rival"
@@ -133,9 +112,6 @@ export default function RivalForm() {
           minLength={2}
           required
         />
-        <p className="mt-1.5 text-xs text-gray-400">
-          Just the name — our team adds the price and chooses the best suggestion.
-        </p>
       </div>
 
       {error && (

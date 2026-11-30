@@ -48,6 +48,7 @@ export default async function HomePage() {
         .from("askapple_rival_submissions")
         .select("id, product_name, rival_name, status")
         .eq("status", "approved")
+        .order("created_at", { ascending: false })
         .limit(1000),
       supabase
         .from("askapple_usability_ratings")
@@ -64,7 +65,8 @@ export default async function HomePage() {
 
   const approvedRivals = new Map<string, RivalSubmission>();
   for (const row of (rivalResult.data ?? []) as unknown as RivalSubmission[]) {
-    approvedRivals.set(row.product_name.trim().toLowerCase(), row);
+    const key = row.product_name.trim().toLowerCase();
+    if (!approvedRivals.has(key)) approvedRivals.set(key, row);
   }
 
   const groupedReviews = new Map<string, ReviewWithAuthor[]>();
