@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import ProductSpecs from "@/components/ProductSpecs";
 import Stars from "@/components/Stars";
 import { createClient } from "@/utils/supabase/server";
+import { pickTopRivals } from "@/utils/rivals";
 import { SITE_URL } from "@/utils/site";
 import { timeAgo } from "@/utils/format";
 import {
@@ -67,18 +68,18 @@ export default async function ReviewDetailPage({
   const [{ data: rivalData }, { data: usabilityData }] = await Promise.all([
     supabase
       .from("askapple_rival_submissions")
-      .select("id, product_name, rival_name, status")
+      .select("id, product_name, rival_name, status, created_at")
       .eq("status", "approved")
       .eq("product_name", review.product_name)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+      .limit(5000),
     supabase
       .from("askapple_usability_ratings")
       .select("product_name, rating")
       .limit(10000),
   ]);
-  const approvedRival = rivalData as unknown as RivalSubmission | null;
+  const approvedRival = pickTopRivals(
+    (rivalData ?? []) as unknown as RivalSubmission[],
+  ).get(review.product_name.trim().toLowerCase());
   const rival = approvedRival?.rival_name ?? PRODUCT_RIVALS[review.product_name];
   const usabilitySummaries = summarizeUsability(
     (usabilityData ?? []) as Array<{ product_name: string; rating: number }>,

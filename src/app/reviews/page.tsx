@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import ProductSpecs from "@/components/ProductSpecs";
 import Stars from "@/components/Stars";
 import { createClient } from "@/utils/supabase/server";
+import { pickTopRivals } from "@/utils/rivals";
 import { timeAgo } from "@/utils/format";
 import {
   CATEGORY_BLURBS,
@@ -83,25 +84,20 @@ export default async function ReviewsPage({
     .order("created_at", { ascending: false })
     .limit(5000);
 
-  // The newest community suggestion overrides the seeded rival for each product.
+  // The most-suggested community rival overrides the seeded rival for each product.
   const [{ data: rivalData }, { data: usabilityData }] = await Promise.all([
     supabase
       .from("askapple_rival_submissions")
-      .select("id, product_name, rival_name, status")
+      .select("id, product_name, rival_name, status, created_at")
       .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(1000),
+      .limit(5000),
     supabase
       .from("askapple_usability_ratings")
       .select("product_name, rating")
       .limit(10000),
   ]);
 
-  const approvedRivals = new Map<string, RivalSubmission>();
-  for (const row of (rivalData ?? []) as unknown as RivalSubmission[]) {
-    const key = row.product_name.trim().toLowerCase();
-    if (!approvedRivals.has(key)) approvedRivals.set(key, row);
-  }
+  const approvedRivals = pickTopRivals((rivalData ?? []) as unknown as RivalSubmission[]);
 
   const usabilitySummaries = summarizeUsability(
     (usabilityData ?? []) as Array<{ product_name: string; rating: number }>,

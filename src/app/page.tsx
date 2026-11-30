@@ -4,6 +4,7 @@ import ProductSpecs from "@/components/ProductSpecs";
 import Stars from "@/components/Stars";
 import ThreadCard from "@/components/ThreadCard";
 import { createClient } from "@/utils/supabase/server";
+import { pickTopRivals } from "@/utils/rivals";
 import { timeAgo } from "@/utils/format";
 import {
   CATEGORY_BLURBS,
@@ -46,10 +47,9 @@ export default async function HomePage() {
         .limit(500),
       supabase
         .from("askapple_rival_submissions")
-        .select("id, product_name, rival_name, status")
+        .select("id, product_name, rival_name, status, created_at")
         .eq("status", "approved")
-        .order("created_at", { ascending: false })
-        .limit(1000),
+        .limit(5000),
       supabase
         .from("askapple_usability_ratings")
         .select("product_name, rating")
@@ -63,11 +63,7 @@ export default async function HomePage() {
     (usabilityResult.data ?? []) as Array<{ product_name: string; rating: number }>,
   );
 
-  const approvedRivals = new Map<string, RivalSubmission>();
-  for (const row of (rivalResult.data ?? []) as unknown as RivalSubmission[]) {
-    const key = row.product_name.trim().toLowerCase();
-    if (!approvedRivals.has(key)) approvedRivals.set(key, row);
-  }
+  const approvedRivals = pickTopRivals((rivalResult.data ?? []) as unknown as RivalSubmission[]);
 
   const groupedReviews = new Map<string, ReviewWithAuthor[]>();
   for (const review of allReviews) {
