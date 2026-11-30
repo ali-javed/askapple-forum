@@ -61,10 +61,8 @@ export default function Header() {
   const displayName = user?.name || "Guest";
   const isRealUser = user && !user.isAnonymous;
   const mobileLinks = [
-    { href: "/", label: "Home" },
     { href: "/new", label: "Ask a question" },
     { href: "/reviews", label: "Reviews" },
-    { href: "/rivals/new", label: "Suggest a rival" },
     { href: "/search", label: "Search" },
     ...(user && (user.role === "moderator" || user.role === "admin")
       ? [{ href: "/stats", label: "Stats" }]
@@ -86,17 +84,11 @@ export default function Header() {
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-gray-600 md:flex dark:text-neutral-300">
-          <Link href="/" className="hover:text-[#0071e3]">
-            Home
-          </Link>
           <Link href="/new" className="hover:text-[#0071e3]">
             Ask a question
           </Link>
           <Link href="/reviews" className="hover:text-[#0071e3]">
             Reviews
-          </Link>
-          <Link href="/rivals/new" className="hover:text-[#0071e3]">
-            Suggest a rival
           </Link>
           <Link href="/search" className="hover:text-[#0071e3]">
             Search
