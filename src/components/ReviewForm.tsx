@@ -10,12 +10,24 @@ import {
   REVIEW_VIDEO_BUCKET,
 } from "@/utils/reviews";
 
-export default function ReviewForm({ signedIn }: { signedIn: boolean }) {
+export default function ReviewForm({
+  signedIn,
+  initialProductName = "",
+  initialProductType = "iPhone",
+}: {
+  signedIn: boolean;
+  initialProductName?: string;
+  initialProductType?: string;
+}) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const [productName, setProductName] = useState("");
-  const [productType, setProductType] = useState<string>("iPhone");
+  const [productName, setProductName] = useState(initialProductName);
+  const [productType, setProductType] = useState<string>(
+    PRODUCT_TYPES.includes(initialProductType as (typeof PRODUCT_TYPES)[number])
+      ? initialProductType
+      : "iPhone",
+  );
   const [title, setTitle] = useState("");
   const [rating, setRating] = useState(5);
   const [pros, setPros] = useState("");

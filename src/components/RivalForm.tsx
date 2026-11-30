@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import UsabilityForm from "@/components/UsabilityForm";
 import { submitRival } from "@/app/actions";
 import { PRODUCT_ORDER, PRODUCT_TYPES } from "@/utils/reviews";
 
@@ -53,6 +54,20 @@ export default function RivalForm() {
         <p className="mt-2 text-sm text-green-800 dark:text-green-300">
           Top rival suggestion submitted.
         </p>
+        <div className="mt-4 rounded-xl border border-green-200 bg-white/60 p-4 dark:border-green-900 dark:bg-neutral-950/40">
+          <p className="text-xs font-medium text-gray-700 dark:text-neutral-200">
+            Rate usability for {rivalName}
+          </p>
+          <div className="mt-2">
+            <UsabilityForm productName={rivalName} />
+          </div>
+          <Link
+            href={`/reviews/new?product=${encodeURIComponent(rivalName)}&type=Other`}
+            className="mt-3 inline-block text-sm font-medium text-[#0071e3] hover:underline"
+          >
+            Write a review for {rivalName}
+          </Link>
+        </div>
         <Link
           href="/reviews"
           className="mt-4 inline-block text-sm font-medium text-[#0071e3] hover:underline"

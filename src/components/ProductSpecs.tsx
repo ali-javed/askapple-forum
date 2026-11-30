@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Stars from "@/components/Stars";
 import UsabilityForm from "@/components/UsabilityForm";
 import {
@@ -78,6 +79,14 @@ function SpecCard({
       <div className="mt-2 border-t border-gray-200/70 pt-2 dark:border-neutral-800">
         <p className="mb-1 text-[10px] text-gray-400">Rate usability</p>
         <UsabilityForm productName={name} compact />
+        {isRival && (
+          <Link
+            href={`/reviews/new?product=${encodeURIComponent(name)}&type=Other`}
+            className="mt-2 inline-block text-[11px] font-medium text-[#0071e3] hover:underline"
+          >
+            Write a review
+          </Link>
+        )}
       </div>
     </div>
   );

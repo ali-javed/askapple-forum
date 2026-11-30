@@ -12,7 +12,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function NewReviewPage() {
+export default async function NewReviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ product?: string; type?: string }>;
+}) {
+  const { product, type } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -40,7 +45,11 @@ export default async function NewReviewPage() {
       </p>
 
       <div className="mt-7">
-        <ReviewForm signedIn={!!user} />
+        <ReviewForm
+          signedIn={!!user}
+          initialProductName={product?.slice(0, 120) ?? ""}
+          initialProductType={type ?? "iPhone"}
+        />
       </div>
     </div>
   );
