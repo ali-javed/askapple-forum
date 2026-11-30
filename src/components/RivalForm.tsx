@@ -51,7 +51,7 @@ export default function RivalForm() {
           Thanks — suggestion received.
         </h2>
         <p className="mt-2 text-sm text-green-800 dark:text-green-300">
-          {rivalName} is now the top rival for {finalProduct}.
+          Top rival suggestion submitted.
         </p>
         <Link
           href="/reviews"
