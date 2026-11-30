@@ -187,17 +187,17 @@ export default async function HomePage() {
                     </Link>
                   </div>
 
-                  <div className="mt-3">
-                    <ProductSpecs
-                      productName={productName}
-                      rivalName={rival}
-                      rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
-                      appleLabel={category === "Other" ? "Other product" : "Apple"}
-                      showRivalPlaceholder={category !== "Other"}
-                      summaries={usabilitySummaries}
-                      compact
-                    />
-                  </div>
+                  {category !== "Other" && (
+                    <div className="mt-3">
+                      <ProductSpecs
+                        productName={productName}
+                        rivalName={rival}
+                        rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                        summaries={usabilitySummaries}
+                        compact
+                      />
+                    </div>
+                  )}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Stars rating={avg} />

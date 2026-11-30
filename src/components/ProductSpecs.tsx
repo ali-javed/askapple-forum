@@ -88,25 +88,21 @@ export default function ProductSpecs({
   productName,
   rivalName = null,
   rivalLabel = "Top rival",
-  appleLabel = "Apple",
-  showRivalPlaceholder = true,
   summaries,
   compact = false,
 }: {
   productName: string;
   rivalName?: string | null;
   rivalLabel?: string;
-  appleLabel?: string;
-  showRivalPlaceholder?: boolean;
   summaries: Record<string, UsabilitySummary>;
   compact?: boolean;
 }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <SpecCard
-        label={appleLabel}
+        label="Apple"
         name={productName}
-        price={PRODUCT_PRICES[productName] ?? rivalPrice(productName)}
+        price={PRODUCT_PRICES[productName] ?? null}
         battery={batteryFor(productName)}
         usability={usabilityFor(summaries, productName)}
         compact={compact}
@@ -121,11 +117,11 @@ export default function ProductSpecs({
           isRival
           compact={compact}
         />
-      ) : showRivalPlaceholder ? (
+      ) : (
         <div className="rounded-xl border border-dashed border-gray-300 p-3 text-xs text-gray-400 dark:border-neutral-700">
           No rival selected yet.
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

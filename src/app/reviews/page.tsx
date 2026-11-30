@@ -173,9 +173,11 @@ export default async function ReviewsPage({
                   <span className="font-semibold text-gray-900 dark:text-white">{category}</span>
                   <span className="text-xs text-gray-400">{count}</span>
                 </div>
-                <p className="mt-2 text-xs leading-5 text-gray-500 dark:text-neutral-400">
-                  {CATEGORY_BLURBS[category]}
-                </p>
+                {CATEGORY_BLURBS[category] && (
+                  <p className="mt-2 text-xs leading-5 text-gray-500 dark:text-neutral-400">
+                    {CATEGORY_BLURBS[category]}
+                  </p>
+                )}
               </Link>
             );
           })}
@@ -214,16 +216,16 @@ export default async function ReviewsPage({
                     {productName}
                   </h3>
 
-                  <div className="mt-3">
-                    <ProductSpecs
-                      productName={productName}
-                      rivalName={rival}
-                      rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
-                      appleLabel={activeType === "Other" ? "Other product" : "Apple"}
-                      showRivalPlaceholder={activeType !== "Other"}
-                      summaries={usabilitySummaries}
-                    />
-                  </div>
+                  {activeType !== "Other" && (
+                    <div className="mt-3">
+                      <ProductSpecs
+                        productName={productName}
+                        rivalName={rival}
+                        rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+                        summaries={usabilitySummaries}
+                      />
+                    </div>
+                  )}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {productReviews.length > 0 ? (

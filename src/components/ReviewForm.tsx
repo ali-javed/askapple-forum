@@ -186,7 +186,7 @@ export default function ReviewForm({ signedIn }: { signedIn: boolean }) {
             onChange={(event) => setProductName(event.target.value)}
             maxLength={120}
             required
-            placeholder="e.g. iPhone 17 Pro or Samsung Galaxy S26 Ultra"
+            placeholder="e.g. iPhone 17 Pro"
             className={inputClass}
           />
         </div>

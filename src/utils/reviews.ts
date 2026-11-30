@@ -11,7 +11,7 @@ export const CATEGORY_BLURBS: Record<ProductType, string> = {
   AirPods: "AirPods Pro, AirPods Max and wireless audio.",
   Watch: "Every Apple Watch model, from Series to Ultra.",
   Duo: "The Duo category is open — no reviews have been posted yet.",
-  Other: "Reviews for rival devices and other products the community uses.",
+  Other: "",
 };
 
 /** Product models shown inside each category, ordered like Apple's own lineup. */

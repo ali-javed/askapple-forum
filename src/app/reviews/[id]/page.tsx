@@ -136,16 +136,16 @@ export default async function ReviewDetailPage({
         </Link>
       </nav>
 
-      <div className="mt-6">
-        <ProductSpecs
-          productName={review.product_name}
-          rivalName={rival}
-          rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
-          appleLabel={review.product_type === "Other" ? "Other product" : "Apple"}
-          showRivalPlaceholder={review.product_type !== "Other"}
-          summaries={usabilitySummaries}
-        />
-      </div>
+      {review.product_type !== "Other" && (
+        <div className="mt-6">
+          <ProductSpecs
+            productName={review.product_name}
+            rivalName={rival}
+            rivalLabel={approvedRival ? "Top rival · community pick" : "Top rival"}
+            summaries={usabilitySummaries}
+          />
+        </div>
+      )}
 
       <article className="mt-8">
         <div className="flex flex-wrap items-center gap-2 text-xs">
