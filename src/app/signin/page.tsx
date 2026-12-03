@@ -4,7 +4,6 @@ import AuthForm from "@/components/AuthForm";
 export const metadata: Metadata = {
   title: "Sign in",
   alternates: { canonical: "/signin" },
-  robots: { index: false, follow: true },
 };
 
 export default async function SignInPage({

@@ -31,7 +31,6 @@ export async function generateMetadata({
   return {
     title: `${name}'s profile`,
     alternates: { canonical: `/u/${id}` },
-    robots: { index: false, follow: true },
   };
 }
 

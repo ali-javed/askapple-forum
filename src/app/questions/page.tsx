@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   title: "Community questions",
   description: "Browse every Apple question asked by the iDiscussion community.",
   alternates: { canonical: "/questions" },
-  robots: { index: false, follow: true },
 };
 
 const THREAD_SELECT =

@@ -16,7 +16,6 @@ export async function generateMetadata({
   return {
     title: query ? `Search: ${query}` : "Search the community",
     alternates: { canonical: "/search" },
-    robots: { index: false, follow: true },
   };
 }
 

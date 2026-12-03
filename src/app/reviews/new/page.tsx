@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   title: "Write a product review",
   description: "Share your hands-on experience with an Apple device or accessory on iDiscussion.",
   alternates: { canonical: "/reviews/new" },
-  robots: { index: false, follow: true },
 };
 
 export default async function NewReviewPage({

@@ -6,7 +6,6 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Stats",
-  robots: { index: false, follow: false },
 };
 
 type Visit = { path: string; created_at: string };

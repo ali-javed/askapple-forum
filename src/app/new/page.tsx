@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   title: "Ask a question",
   description: "Ask the iDiscussion community about Mac, iPhone, iPad, Apple Watch and other Apple devices.",
   alternates: { canonical: "/new" },
-  robots: { index: false, follow: true },
 };
 
 export default async function NewThreadPage() {

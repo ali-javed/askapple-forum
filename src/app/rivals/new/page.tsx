@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   title: "Suggest a top competitor",
   description: "Suggest the name of the best non-Apple competitor for an Apple product.",
   alternates: { canonical: "/rivals/new" },
-  robots: { index: false, follow: true },
 };
 
 export default function SuggestRivalPage() {
