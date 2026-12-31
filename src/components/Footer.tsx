@@ -23,6 +23,9 @@ export default function Footer() {
           <Link href="/guidelines" className="hover:text-[#0071e3]">
             Guidelines
           </Link>
+          <Link href="/donate" className="hover:text-[#0071e3]">
+            Donate
+          </Link>
         </div>
       </div>
       <div className="mx-auto mt-5 flex max-w-6xl flex-wrap gap-x-5 gap-y-2 border-t border-gray-200 px-4 pt-5 text-xs dark:border-neutral-800">

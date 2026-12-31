@@ -61,6 +61,7 @@ export default function Header() {
   const displayName = user?.name || "Guest";
   const isRealUser = user && !user.isAnonymous;
   const mobileLinks = [
+    { href: "/donate", label: "Donate" },
     { href: "/new", label: "Ask a question" },
     { href: "/reviews", label: "Reviews" },
     { href: "/search", label: "Search" },
@@ -96,6 +97,12 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
+          <Link
+            href="/donate"
+            className="whitespace-nowrap rounded-full border border-[#0071e3]/40 px-3 py-2 text-xs font-medium text-[#0071e3] hover:bg-blue-50 sm:px-3.5 sm:text-sm dark:hover:bg-blue-950/30"
+          >
+            Donate
+          </Link>
           {user ? (
             <div className="relative">
               <button

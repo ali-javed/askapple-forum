@@ -13,8 +13,8 @@ Vercel + Supabase stack as `refint-clean`.
 | Data access | Server Components + Server Actions, RLS policies |
 | Hosting | Vercel |
 
-No Stripe, OpenAI, or PDF tooling from `refint-clean` was carried over — only the
-Supabase/Vercel patterns.
+No OpenAI or PDF tooling from `refint-clean` was carried over — only the
+Supabase/Vercel patterns. Stripe Checkout is used for one-time donations.
 
 ## Features
 
@@ -25,6 +25,7 @@ Supabase/Vercel patterns.
 - Bookmark threads, report content for moderators
 - User profiles with reputation and activity
 - Email/password auth and optional Google OAuth
+- Wikipedia-style donations ($1, $2, $5, or a custom amount) via Stripe Checkout
 - Row Level Security on every table; moderator role for moderation
 
 ## Local setup
@@ -120,5 +121,29 @@ supabase/migrations/            # 0001_askapple_forum_schema.sql
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public | browser + server RLS-scoped clients |
 | `SUPABASE_SERVICE_ROLE_KEY` | server only | trusted admin/maintenance tasks |
 | `NEXT_PUBLIC_SITE_URL` | public | metadata / canonical URL |
+| `STRIPE_SECRET_KEY` | server only | creates Stripe Checkout sessions for `/donate` |
 
 Never commit `.env.local`. Only `.env.local.example` is tracked.
+
+## Donations (Stripe)
+
+The **Donate** button in the header and footer opens `/donate`, where visitors
+choose $1, $2, $5, or enter another amount ($1–$1,000). Submitting creates a
+one-time Stripe Checkout Session at `/api/donate/checkout` and redirects to
+Stripe's hosted payment page. No Stripe webhook or database table is required.
+
+To enable and test:
+
+1. In Stripe (**Developers → API keys**), copy a **secret key**. Use
+   `sk_test_...` first so test payments do not move real money.
+2. Add `STRIPE_SECRET_KEY` to `.env.local` locally and to **Vercel → Project
+   Settings → Environment Variables** (Production and Preview). Do not prefix
+   it with `NEXT_PUBLIC_`.
+3. Redeploy. Visit `/donate`, pick $1, and pay with Stripe's test card
+   `4242 4242 4242 4242`, any future expiry, any CVC, and any postal code.
+4. When you are ready for real donations, replace the value with your
+   `sk_live_...` key and redeploy.
+
+Without `STRIPE_SECRET_KEY`, the donate page explains that online donations are
+being set up and the checkout button stays disabled. Stripe error details stay
+on the server; only a safe message is shown to visitors.
